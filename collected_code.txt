@@ -1,0 +1,1474 @@
+▶️ eslint.config.mjs
+-------------------
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
+
+export default eslintConfig;
+
+
+▶️ next-env.d.ts
+---------------
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
+import "./.next/dev/types/routes.d.ts";
+
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
+
+
+▶️ next.config.ts
+----------------
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  devIndicators: false,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.sndcdn.com", // SoundCloud artwork CDN
+      },
+      {
+        protocol: "https",
+        hostname: "sndcdn.com", // fallback
+      },
+    ],
+  },
+};
+
+export default nextConfig;
+
+
+▶️ package.json
+--------------
+{
+  "name": "soundcloud-bulk-unliker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "next": "16.0.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "tailwind-merge": "^3.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.0.1",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
+
+
+▶️ postcss.config.mjs
+--------------------
+const config = {
+  plugins: {
+    "@tailwindcss/postcss": {},
+  },
+};
+
+export default config;
+
+
+▶️ README.md
+-----------
+# Soundcloud Bulk Edit
+
+Remove Soundcloud likes in bulk that come from imports from other apps like Spotify.
+
+## ✨ Features
+
+- **Secure Authentication**: Login with your SoundCloud account via OAuth2 PKCE.
+- **View All Likes**: Efficiently loads and displays all your liked tracks.
+- **Advanced Selection**: Multi-select tracks using Shift-click and Ctrl/Cmd-click.
+- **Bulk Actions**: Unlike multiple selected tracks at once with a confirmation step.
+- **Clean UI**: A minimal, responsive interface built with Tailwind CSS.
+
+## 🛠️ Tech Stack
+
+- **Framework**: [Next.js](https://nextjs.org/) (App Router)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Linting/Formatting**: ESLint & Prettier
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (v18 or later)
+- A SoundCloud application (for Client ID and Secret), If you don't have one, apply for one, they are generous.
+
+### Installation & Setup
+
+1.  **Clone the repository:**
+
+    ```bash
+    git clone https://github.com/your-username/soundcloud-bulk-edit.git
+    cd soundcloud-bulk-edit
+    ```
+
+2.  **Install dependencies:**
+
+    ```bash
+    npm install
+    ```
+
+3.  **Set up environment variables:**
+    Create a `.env.local` file in the root of the project and add your SoundCloud application credentials.
+
+    ```env
+    SOUNDCLOUD_CLIENT_ID=YOUR_CLIENT_ID
+    SOUNDCLOUD_CLIENT_SECRET=YOUR_CLIENT_SECRET
+    SOUNDCLOUD_REDIRECT_URI=http://localhost:3000/api/auth/soundcloud/callback
+    ```
+
+4.  **Run the development server:**
+    ```bash
+    npm run dev
+    ```
+
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+
+▶️ structure.md
+--------------
+.
+├── eslint.config.mjs
+├── next.config.mjs
+├── package.json
+├── postcss.config.mjs
+├── README.md
+├── tsconfig.json
+└── src
+    ├── app
+    │   ├── api
+    │   │   ├── auth
+    │   │   │   ├── logout
+    │   │   │   │   └── route.ts
+    │   │   │   ├── soundcloud
+    │   │   │   │   ├── callback
+    │   │   │   │   │   └── route.ts
+    │   │   │   │   └── route.ts
+    │   │   │   └── refresh
+    │   │   │       └── route.ts
+    │   │   └── soundcloud
+    │   │       ├── likes
+    │   │       │   └── route.ts
+    │   │       ├── me
+    │   │       │   └── route.ts
+    │   │       └── unlike
+    │   │           └── route.ts
+    │   ├── globals.css
+    │   ├── layout.tsx
+    │   └── page.tsx
+    ├── components
+    │   ├── AuthSection.tsx
+    │   ├── LikesManager.tsx
+    │   ├── LoginPrompt.tsx
+    │   ├── TrackTable.tsx
+    │   └── ui
+    │       ├── Button.tsx
+    │       └── Loader.tsx
+    ├── hooks
+    │   ├── useAuth.ts
+    │   ├── useLikes.ts
+    │   └── useSelection.ts
+    ├── lib
+    │   ├── pkce.ts
+    │   ├── soundcloud.ts
+    │   ├── types.ts
+    │   └── utils.ts
+    └── middleware.ts
+
+▶️ tsconfig.json
+---------------
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+
+
+▶️ src\proxy.ts
+--------------
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (!pathname.startsWith("/api/soundcloud/")) {
+    return NextResponse.next();
+  }
+
+  if (pathname === "/api/soundcloud/me") {
+    return NextResponse.next();
+  }
+
+  const token = request.cookies.get("sc_access_token");
+  if (!token) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/api/soundcloud/:path*"],
+};
+
+
+▶️ src\app\globals.css
+---------------------
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-regular-sans);
+}
+
+body {
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
+  font-family: var(--font-regular-sans), monospace, Arial, Helvetica, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+body>* {
+  flex: 1;
+}
+
+▶️ src\app\layout.tsx
+--------------------
+import type { Metadata } from "next";
+import { Geist_Mono } from "next/font/google";
+import "./globals.css";
+
+const regularSans = Geist_Mono({
+  variable: "--font-regular-sans",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "Soundcloud Bulk Unliker",
+  description:
+    "Remove Soundcloud likes in bulk that come from imports from other apps like Spotify.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body
+        className={`${regularSans.variable} flex min-h-dvh flex-col font-sans antialiased`}
+      >
+        {children}
+      </body>
+    </html>
+  );
+}
+
+
+▶️ src\app\page.tsx
+------------------
+"use client";
+
+import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useLikes } from "@/hooks/useLikes";
+import { AuthSection } from "@/components/AuthSection";
+import { LoginPrompt } from "@/components/LoginPrompt";
+import { LikesManager } from "@/components/LikesManager";
+import { Loader } from "@/components/ui/Loader";
+import TutorialModal from "@/components/TutorialModal";
+
+export default function HomePage() {
+  const { user, isAuthenticated, isAuthLoading, logout } = useAuth();
+  const { likes, setLikes, fetchAllLikes, isFetchingLikes } = useLikes();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchAllLikes();
+    }
+  }, [isAuthenticated, fetchAllLikes]);
+
+  const renderContent = () => {
+    if (isAuthLoading) {
+      return <Loader message="Authenticating..." />;
+    }
+    if (!isAuthenticated) {
+      return <LoginPrompt />;
+    }
+    if (isFetchingLikes) {
+      return (
+        <Loader
+          message="Loading your likes..."
+          subMessage="This may take a moment if you have many."
+        />
+      );
+    }
+    return <LikesManager likes={likes} onUnlikeSuccess={setLikes} />;
+  };
+
+  return (
+    <div className="flex max-h-dvh flex-1 flex-col">
+      <header className="flex items-center justify-between border-b border-gray-300 p-4">
+        <h1 className="text-2xl">Soundcloud Bulk Unliker</h1>
+
+        <AuthSection
+          user={user}
+          isAuthenticated={isAuthenticated}
+          onLogout={logout}
+        />
+      </header>
+
+      <main className="flex flex-1 flex-col">{renderContent()}</main>
+
+      <TutorialModal />
+    </div>
+  );
+}
+
+
+▶️ src\app\api\auth\logout\route.ts
+----------------------------------
+import { NextResponse } from "next/server";
+
+export async function POST() {
+    const response = NextResponse.json({ success: true });
+    const options = { path: "/", httpOnly: true, maxAge: 0 };
+    response.cookies.set("sc_access_token", "", options);
+    response.cookies.set("sc_refresh_token", "", options);
+    return response;
+}
+
+▶️ src\app\api\auth\refresh\route.ts
+-----------------------------------
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { refreshToken, setTokenCookies } from "@/lib/soundcloud";
+
+export async function POST() {
+  const rt = cookies().get("sc_refresh_token")?.value;
+  if (!rt) {
+    return NextResponse.json({ error: "No refresh token" }, { status: 400 });
+  }
+
+  try {
+    const token = await refreshToken(rt);
+    const response = NextResponse.json(token);
+    setTokenCookies(response, token);
+    return response;
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Token refresh failed";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
+
+
+▶️ src\app\api\auth\soundcloud\route.ts
+--------------------------------------
+import { NextResponse } from "next/server";
+import { randomString, codeChallengeS256 } from "@/lib/pkce";
+import { buildAuthUrl, setAuthCookies } from "@/lib/soundcloud";
+
+export async function GET() {
+    const state = randomString(16);
+    const codeVerifier = randomString(64);
+    const codeChallenge = codeChallengeS256(codeVerifier);
+
+    const authUrl = buildAuthUrl(
+        process.env.SOUNDCLOUD_CLIENT_ID!,
+        process.env.SOUNDCLOUD_REDIRECT_URI!,
+        codeChallenge,
+        state
+    );
+
+    const response = NextResponse.redirect(authUrl);
+    setAuthCookies(response, state, codeVerifier);
+
+    return response;
+}
+
+▶️ src\app\api\auth\soundcloud\callback\route.ts
+-----------------------------------------------
+import { NextResponse, type NextRequest } from "next/server";
+import {
+    exchangeCodeForToken,
+    clearAuthCookies,
+    setTokenCookies,
+} from "@/lib/soundcloud";
+
+export async function GET(request: NextRequest) {
+    const { searchParams } = new URL(request.url);
+    const code = searchParams.get("code");
+    const state = searchParams.get("state");
+
+    const expectedState = request.cookies.get("sc_oauth_state")?.value;
+    const codeVerifier = request.cookies.get("sc_code_verifier")?.value;
+
+    if (!code || !state || state !== expectedState || !codeVerifier) {
+        return new NextResponse("Invalid OAuth state or missing params", { status: 400 });
+    }
+
+    try {
+        const token = await exchangeCodeForToken(code, codeVerifier);
+        const response = NextResponse.redirect(new URL("/", request.url));
+        clearAuthCookies(response);
+        setTokenCookies(response, token);
+        return response;
+    } catch (error) {
+        console.error("Token exchange error:", error);
+        const message = error instanceof Error ? error.message : "Token exchange failed";
+        return new NextResponse(message, { status: 400 });
+    }
+}
+
+▶️ src\app\api\soundcloud\likes\route.ts
+---------------------------------------
+import { NextResponse, type NextRequest } from "next/server";
+import { SOUNDCLOUD_API_URL } from "@/lib/soundcloud";
+import { authorizedFetch } from "@/lib/server-utils";
+import type { Track } from "@/lib/types";
+
+interface SCUser {
+  username?: string;
+}
+
+interface SCTrack {
+  id: number;
+  title: string;
+  user?: SCUser;
+  artwork_url?: string | null;
+  permalink_url: string;
+  duration: number;
+  created_at: string;
+}
+
+type LikesCollectionItem = { track?: SCTrack } | SCTrack;
+
+interface LikesAPIResponse {
+  collection: LikesCollectionItem[];
+  next_href?: string | null;
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const nextHref = searchParams.get("next_href");
+    const limit = searchParams.get("limit") || "200";
+
+    const fetchUrl = nextHref
+      ? nextHref
+      : `${SOUNDCLOUD_API_URL}/me/likes/tracks?limit=${limit}&linked_partitioning=1`;
+
+    const response = await authorizedFetch(fetchUrl, request, {
+      useOAuthPrefix: false,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to fetch likes: ${response.status} ${errorText}`);
+    }
+
+    const data: LikesAPIResponse = await response.json();
+
+    const likes: Track[] = (data.collection ?? [])
+      .map((item) => {
+        const track: SCTrack | undefined =
+          "track" in item && item.track ? item.track : (item as SCTrack);
+
+        if (!track || !track.id) return null;
+
+        return {
+          id: track.id,
+          title: track.title,
+          artist: track.user?.username ?? "",
+          artwork_url: track.artwork_url ?? null,
+          permalink_url: track.permalink_url,
+          duration: track.duration,
+          created_at: track.created_at,
+        } satisfies Track;
+      })
+      .filter((t): t is Track => t !== null);
+
+    return NextResponse.json({ likes, next_href: data.next_href ?? null });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Server error";
+    console.error("[API /likes] Error:", message);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+
+▶️ src\app\api\soundcloud\me\route.ts
+------------------------------------
+import { NextResponse, type NextRequest } from "next/server";
+import { SOUNDCLOUD_API_URL } from "@/lib/soundcloud";
+import { authorizedFetch } from "@/lib/server-utils"; // We'll create this helper
+
+export async function GET(request: NextRequest) {
+    try {
+        const response = await authorizedFetch(`${SOUNDCLOUD_API_URL}/me`, request, { useOAuthPrefix: false });
+        if (!response.ok) {
+            return NextResponse.json({ authenticated: false, user: null });
+        }
+        const user = await response.json();
+        return NextResponse.json({ authenticated: true, user });
+    } catch (error) {
+        console.error("[API /me] Error:", error);
+        return NextResponse.json({ authenticated: false, user: null });
+    }
+}
+
+▶️ src\app\api\soundcloud\unlike\route.ts
+----------------------------------------
+import { NextResponse, type NextRequest } from "next/server";
+import { SOUNDCLOUD_API_URL } from "@/lib/soundcloud";
+import { authorizedFetch } from "@/lib/server-utils";
+
+interface UnlikeSuccess {
+    trackId: number;
+    success: true;
+}
+
+export async function DELETE(request: NextRequest) {
+    try {
+        const { trackIds } = (await request.json()) as { trackIds: number[] };
+
+        if (!Array.isArray(trackIds) || trackIds.length === 0) {
+            return NextResponse.json(
+                { error: "No track IDs provided" },
+                { status: 400 }
+            );
+        }
+
+        const results = await Promise.allSettled(
+            trackIds.map(async (trackId: number): Promise<UnlikeSuccess> => {
+                const trackUrn = `soundcloud:tracks:${trackId}`;
+                const response = await authorizedFetch(
+                    `${SOUNDCLOUD_API_URL}/likes/tracks/${trackUrn}`,
+                    request,
+                    { method: "DELETE" }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Failed to unlike track ${trackId}: ${response.status}`);
+                }
+                return { trackId, success: true as const };
+            })
+        );
+
+        const fulfilled = results.filter(
+            (r): r is PromiseFulfilledResult<UnlikeSuccess> => r.status === "fulfilled"
+        );
+        const rejected = results.filter(
+            (r): r is PromiseRejectedResult => r.status === "rejected"
+        );
+
+        const successful = fulfilled.map((r) => r.value);
+        const errors = rejected.map((r) =>
+            r.reason instanceof Error ? r.reason.message : String(r.reason)
+        );
+
+        return NextResponse.json({
+            success: successful.length,
+            failed: errors.length,
+            errors,
+        });
+    } catch (error) {
+        const message = error instanceof Error ? error.message : "Server error";
+        console.error("[API /unlike] Error:", message);
+        return NextResponse.json({ error: message }, { status: 500 });
+    }
+}
+
+
+▶️ src\components\AuthSection.tsx
+--------------------------------
+import type { SoundCloudUser } from "@/lib/types";
+import { Button } from "./ui/Button";
+
+interface AuthSectionProps {
+  user: SoundCloudUser | null;
+  isAuthenticated: boolean;
+  onLogout: () => void;
+}
+
+export function AuthSection({
+  user,
+  isAuthenticated,
+  onLogout,
+}: AuthSectionProps) {
+  if (!isAuthenticated || !user) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center gap-4">
+      <span className="text-sm text-gray-600">
+        Logged in as <strong className="font-medium">{user.username}</strong>
+      </span>
+      <Button onClick={onLogout}>Logout</Button>
+    </div>
+  );
+}
+
+
+▶️ src\components\LikesManager.tsx
+---------------------------------
+import { useState } from "react";
+import { useSelection } from "@/hooks/useSelection";
+import { TrackTable } from "@/components/TrackTable";
+import { Button } from "@/components/ui/Button";
+import type { Track } from "@/lib/types";
+
+interface LikesManagerProps {
+  likes: Track[];
+  onUnlikeSuccess: (updatedLikes: Track[]) => void;
+}
+
+export function LikesManager({ likes, onUnlikeSuccess }: LikesManagerProps) {
+  const { selectedIds, handleSelection, selectAll, unselectAll } =
+    useSelection(likes);
+  const [isUnliking, setIsUnliking] = useState(false);
+
+  const bulkUnlike = async () => {
+    if (selectedIds.size === 0) return;
+    if (
+      !confirm(`Are you sure you want to unlike ${selectedIds.size} track(s)?`)
+    )
+      return;
+
+    setIsUnliking(true);
+    try {
+      const response = await fetch("/api/soundcloud/unlike", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trackIds: Array.from(selectedIds) }),
+      });
+      const result = await response.json();
+
+      if (result.success > 0) {
+        const newLikes = likes.filter((like) => !selectedIds.has(like.id));
+        onUnlikeSuccess(newLikes);
+        unselectAll();
+        // Ideally, replace alert with a toast notification
+        alert(`Successfully unliked ${result.success} track(s).`);
+      } else {
+        throw new Error(result.error || "Failed to unlike tracks");
+      }
+    } catch (error) {
+      console.error("Bulk unlike failed:", error);
+      alert(
+        `Failed to unlike tracks: ${
+          error instanceof Error ? error.message : "Unknown error"
+        }`
+      );
+    } finally {
+      setIsUnliking(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center justify-between p-4  border-b border-gray-300 sticky top-0 bg-gray-50">
+        <div className="flex items-center gap-4">
+          <span className=" ">Total likes: {likes.length}</span>
+          <span className="text-gray-600">
+            Tip:
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded border border-gray-300 bg-white">
+                Shift
+              </kbd>
+              +
+              <kbd className="px-1.5 py-0.5 rounded border border-gray-300 bg-white">
+                Click
+              </kbd>
+            </span>
+            &nbsp;to select a range.
+          </span>
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={unselectAll} disabled={!(selectedIds.size > 0)}>
+            Unselect All
+          </Button>
+
+          <Button onClick={selectAll}>Select All</Button>
+
+          <Button
+            onClick={bulkUnlike}
+            disabled={selectedIds.size === 0 || isUnliking}
+            variant="danger"
+          >
+            {isUnliking
+              ? "Unliking..."
+              : `Unlike Selected (${selectedIds.size})`}
+          </Button>
+        </div>
+      </div>
+      <TrackTable
+        tracks={likes}
+        selectedIds={selectedIds}
+        onRowClick={(trackId, event) =>
+          handleSelection(trackId, event.shiftKey)
+        }
+      />
+    </div>
+  );
+}
+
+
+▶️ src\components\LoginPrompt.tsx
+--------------------------------
+import Link from "next/link";
+
+export function LoginPrompt() {
+  return (
+    <section className="m-auto flex flex-col items-center gap-4 p-8">
+      <Link
+        href="/api/auth/soundcloud"
+        className="cursor-pointer bg-gray-900 px-6 py-3 text-white hover:bg-gray-800"
+      >
+        Login to SoundCloud
+      </Link>
+      <p className="text-balance text-center text-gray-500">
+        You need to login to edit your likes.
+      </p>
+    </section>
+  );
+}
+
+
+▶️ src\components\TrackTable.tsx
+-------------------------------
+import { memo } from "react";
+import Image from "next/image";
+import { cn, formatDuration } from "@/lib/utils";
+import type { Track } from "@/lib/types";
+
+interface TrackTableProps {
+  tracks: Track[];
+  selectedIds: Set<number>;
+  onRowClick: (
+    trackId: number,
+    event: React.MouseEvent<HTMLTableRowElement>
+  ) => void;
+}
+
+export const TrackTable = memo(function TrackTable({
+  tracks,
+  selectedIds,
+  onRowClick,
+}: TrackTableProps) {
+  return (
+    <table className="w-full select-none table-fixed overflow-x-hidden">
+      <thead>
+        <tr className="border-b border-gray-300">
+          <th className="w-6/10 py-0.5 px-2 text-left">Track</th>
+          <th className="w-3/10 py-0.5 px-2 text-left">Artist</th>
+          <th className="w-1/10 py-0.5 px-2 text-left">Duration</th>
+        </tr>
+      </thead>
+      <tbody>
+        {tracks.map((track) => (
+          <tr
+            key={track.id}
+            className={cn(
+              "cursor-pointer border-b border-gray-300",
+              selectedIds.has(track.id)
+                ? "bg-rose-100 hover:bg-rose-200"
+                : "hover:bg-white"
+            )}
+            onClick={(e) => onRowClick(track.id, e)}
+          >
+            <td className="py-0 pl-0 px-2 min-w-0 truncate">
+              <div className="flex items-center gap-2">
+                {track.artwork_url && (
+                  <Image
+                    src={track.artwork_url}
+                    alt={`${track.title} artwork`}
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 object-cover"
+                  />
+                )}
+                <span className="flex-1 text-sm truncate font-medium min-w-0">
+                  {track.title}
+                </span>
+              </div>
+            </td>
+            <td className="truncate">
+              <span className="truncate text-sm py-0.5 px-2 text-gray-600">
+                {track.artist}
+              </span>
+            </td>
+            <td className="truncate">
+              <span className="py-0.5  text-sm px-2 text-gray-600 min-w-0">
+                {formatDuration(track.duration)}
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+});
+
+
+▶️ src\components\TutorialModal.tsx
+----------------------------------
+"use client";
+
+import { useEffect, useState } from "react";
+import Modal from "@/components/ui/Modal";
+import { Button } from "@/components/ui/Button";
+
+const STORAGE_KEY = "sbx_hide_tutorial_v1";
+
+export default function TutorialModal() {
+  const [open, setOpen] = useState(false);
+  const [dontShow, setDontShow] = useState(false);
+
+  useEffect(() => {
+    // show on first load if not suppressed
+    const hidden =
+      typeof window !== "undefined" &&
+      localStorage.getItem(STORAGE_KEY) === "1";
+    if (!hidden) setOpen(true);
+  }, []);
+
+  const close = () => {
+    if (dontShow) {
+      localStorage.setItem(STORAGE_KEY, "1");
+    }
+    setOpen(false);
+  };
+
+  return (
+    <Modal open={open} onClose={close}>
+      <header className="flex items-start justify-between gap-4 border-b border-gray-200 p-4">
+        <h2 className="text-lg font-semibold">
+          How to bulk-unlike on SoundCloud
+        </h2>
+        <button
+          aria-label="Close tutorial"
+          onClick={close}
+          className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div className="p-4">
+        {/* Replace /tutorial.mp4 with your actual filename in /public */}
+        <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
+          <video
+            src="/tutorial.mp4"
+            controls
+            className="h-full w-full"
+            aria-label="Tutorial video explaining how to use Soundcloud Bulk Unliker"
+          />
+        </div>
+
+        <p className="mt-3 text-sm text-gray-600">
+          Video missing? Place your file in{" "}
+          <code className="rounded bg-gray-100 px-1">/public</code> and update
+          the source path above if needed.
+        </p>
+      </div>
+
+      <footer className="flex items-center justify-between gap-4 border-t border-gray-200 p-4">
+        <label className="flex select-none items-center gap-2 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            checked={dontShow}
+            onChange={(e) => setDontShow(e.target.checked)}
+            className="h-4 w-4 accent-gray-900"
+          />
+          Don’t show this again
+        </label>
+
+        <div className="flex gap-2">
+          <Button onClick={close} variant="secondary">
+            Close
+          </Button>
+        </div>
+      </footer>
+    </Modal>
+  );
+}
+
+
+▶️ src\components\icons\LoadingIcon.tsx
+--------------------------------------
+import React from "react";
+
+interface LoadingIconProps extends React.SVGProps<SVGSVGElement> {
+  style?: React.CSSProperties;
+}
+
+const LoadingIcon: React.FC<LoadingIconProps> = ({ style, ...props }) => (
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    style={style}
+    {...props}
+  >
+    <path
+      d="M20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C7.30558 20.5 3.5 16.6944 3.5 12C3.5 7.30558 7.30558 3.5 12 3.5C16.6944 3.5 20.5 7.30558 20.5 12Z"
+      stroke="currentColor"
+      strokeOpacity="0.3"
+      strokeWidth="3"
+    />
+    <path
+      d="M20.3681 13.5C19.7463 16.9921 16.9921 19.7463 13.5 20.3681"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
+export default LoadingIcon;
+
+
+▶️ src\components\ui\Button.tsx
+------------------------------
+import { forwardRef } from "react";
+import { cn } from "@/lib/utils";
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "primary" | "secondary" | "danger";
+}
+
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = "secondary", ...props }, ref) => {
+    const variants = {
+      primary: "bg-gray-900 text-white hover:bg-gray-800",
+      secondary: "bg-gray-200 text-gray-800 hover:bg-gray-300",
+      danger: "bg-rose-600 text-white hover:bg-rose-700",
+    };
+
+    return (
+      <button
+        className={cn(
+          "px-5 py-2 transition-colors disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 cursor-pointer rounded-md",
+          variants[variant],
+          className
+        )}
+        ref={ref}
+        {...props}
+      />
+    );
+  }
+);
+Button.displayName = "Button";
+
+export { Button };
+
+
+▶️ src\components\ui\Loader.tsx
+------------------------------
+import LoadingIcon from "../icons/LoadingIcon";
+
+interface LoaderProps {
+  message: string;
+  subMessage?: string;
+}
+
+export function Loader({ message, subMessage }: LoaderProps) {
+  return (
+    <div className="m-auto flex flex-col items-center justify-center p-8">
+      <LoadingIcon className="animate-spin mb-4"/>
+      <div className="text-lg">{message}</div>
+      {subMessage && (
+        <div className="mt-2 text-sm text-gray-500">{subMessage}</div>
+      )}
+    </div>
+  );
+}
+
+
+▶️ src\components\ui\Modal.tsx
+-----------------------------
+"use client";
+
+import { useEffect, useCallback } from "react";
+import { cn } from "@/lib/utils";
+
+interface ModalProps {
+  open: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+  className?: string;
+}
+
+export default function Modal({
+  open,
+  onClose,
+  children,
+  className,
+}: ModalProps) {
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    },
+    [onClose]
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [open, handleKeyDown]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      aria-modal="true"
+      role="dialog"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
+      <div
+        className="absolute inset-0 bg-black/50"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        className={cn(
+          "relative z-10 w-full max-w-3xl rounded-xl bg-white shadow-xl outline-none",
+          className
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+
+▶️ src\hooks\useAuth.ts
+----------------------
+import { useState, useEffect, useCallback } from "react";
+import type { SoundCloudUser } from "@/lib/types";
+
+export function useAuth() {
+    const [user, setUser] = useState<SoundCloudUser | null>(null);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isAuthLoading, setIsAuthLoading] = useState(true);
+
+    const checkAuth = useCallback(async () => {
+        setIsAuthLoading(true);
+        try {
+            const response = await fetch("/api/soundcloud/me");
+            if (!response.ok) throw new Error("Auth check failed");
+            const data = await response.json();
+            setIsAuthenticated(data.authenticated);
+            setUser(data.user || null);
+        } catch (error) {
+            console.error("Auth check failed:", error);
+            setIsAuthenticated(false);
+            setUser(null);
+        } finally {
+            setIsAuthLoading(false);
+        }
+    }, []);
+
+    const logout = useCallback(async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        setIsAuthenticated(false);
+        setUser(null);
+    }, []);
+
+    useEffect(() => {
+        checkAuth();
+    }, [checkAuth]);
+
+    return { user, isAuthenticated, isAuthLoading, logout };
+}
+
+▶️ src\hooks\useLikes.ts
+-----------------------
+import { useState, useCallback } from "react";
+import type { Track } from "@/lib/types";
+
+interface LikesPageResponse {
+    likes: Track[];
+    next_href: string | null;
+    error?: string;
+}
+
+export function useLikes() {
+    const [likes, setLikes] = useState<Track[]>([]);
+    const [isFetchingLikes, setIsFetchingLikes] = useState(false);
+
+    const fetchAllLikes = useCallback(async () => {
+        setIsFetchingLikes(true);
+        const aggregated: Track[] = [];
+        let nextApiUrl: string | null = `/api/soundcloud/likes?limit=200`;
+
+        try {
+            while (nextApiUrl) {
+                const response: Response = await fetch(nextApiUrl);
+                const data: LikesPageResponse = await response.json();
+
+                if (data.error) throw new Error(data.error);
+
+                aggregated.push(...data.likes);
+                nextApiUrl = data.next_href
+                    ? `/api/soundcloud/likes?next_href=${encodeURIComponent(
+                        data.next_href
+                    )}`
+                    : null;
+            }
+            setLikes(aggregated);
+        } catch (error) {
+            console.error("Failed to fetch likes:", error);
+        } finally {
+            setIsFetchingLikes(false);
+        }
+    }, []);
+
+    return { likes, setLikes, isFetchingLikes, fetchAllLikes };
+}
+
+
+▶️ src\hooks\useSelection.ts
+---------------------------
+import { useState, useCallback } from "react";
+import type { Track } from "@/lib/types";
+
+export function useSelection(items: Track[]) {
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [lastSelectedId, setLastSelectedId] = useState<number | null>(null);
+
+    const handleSelection = useCallback((clickedId: number, isShiftKey: boolean) => {
+        const newSelectedIds = new Set(selectedIds);
+
+        if (isShiftKey && lastSelectedId && lastSelectedId !== clickedId) {
+            const lastIndex = items.findIndex((item) => item.id === lastSelectedId);
+            const currentIndex = items.findIndex((item) => item.id === clickedId);
+
+            if (lastIndex !== -1 && currentIndex !== -1) {
+                const [start, end] = [lastIndex, currentIndex].sort((a, b) => a - b);
+                for (let i = start; i <= end; i++) {
+                    newSelectedIds.add(items[i].id);
+                }
+            }
+        } else {
+            if (newSelectedIds.has(clickedId)) {
+                newSelectedIds.delete(clickedId);
+            } else {
+                newSelectedIds.add(clickedId);
+            }
+            setLastSelectedId(clickedId);
+        }
+        setSelectedIds(newSelectedIds);
+    }, [selectedIds, lastSelectedId, items]);
+
+    const selectAll = useCallback(() => {
+        const allIds = new Set(items.map((item) => item.id));
+        setSelectedIds(allIds);
+    }, [items]);
+
+    const unselectAll = useCallback(() => {
+        setSelectedIds(new Set());
+        setLastSelectedId(null);
+    }, []);
+
+    return { selectedIds, handleSelection, selectAll, unselectAll };
+}
+
+▶️ src\lib\pkce.ts
+-----------------
+import crypto from "crypto";
+
+export function randomString(bytes = 32): string {
+    return crypto.randomBytes(bytes).toString("base64url");
+}
+
+function sha256(buffer: string): Buffer {
+    return crypto.createHash("sha256").update(buffer).digest();
+}
+
+export function codeChallengeS256(verifier: string): string {
+    return Buffer.from(sha256(verifier)).toString("base64url");
+}
+
+▶️ src\lib\server-utils.ts
+-------------------------
+import { type NextRequest, NextResponse } from "next/server";
+import { setTokenCookies } from "./soundcloud";
+
+/**
+ * A server-side fetch helper for API routes that automatically handles token refreshing.
+ */
+export async function authorizedFetch(
+    url: string,
+    request: NextRequest,
+    options: RequestInit & { useOAuthPrefix?: boolean } = {}
+) {
+    let accessToken = request.cookies.get("sc_access_token")?.value;
+    const refreshToken = request.cookies.get("sc_refresh_token")?.value;
+    const { useOAuthPrefix = true, ...fetchOptions } = options;
+
+    if (!accessToken) {
+        throw new Error("Not authenticated");
+    }
+
+    const performFetch = (token: string) => {
+        const headers = new Headers(fetchOptions.headers);
+        headers.set("Authorization", `${useOAuthPrefix ? "OAuth" : "Bearer"} ${token}`);
+        headers.set("Accept", "application/json");
+        return fetch(url, { ...fetchOptions, headers });
+    };
+
+    let response = await performFetch(accessToken);
+
+    if (response.status === 401 && refreshToken) {
+        console.log("Token expired, attempting refresh...");
+        const refreshUrl = new URL("/api/auth/refresh", request.url);
+        const refreshResponse = await fetch(refreshUrl.toString(), {
+            method: "POST",
+            headers: { cookie: request.headers.get("cookie") || "" },
+        });
+
+        if (refreshResponse.ok) {
+            const newTokenData = await refreshResponse.json();
+            accessToken = newTokenData.access_token;
+
+            // Re-attempt the original fetch with the new token
+            response = await performFetch(accessToken);
+
+            // Create a temporary response to set the new cookies for the client
+            const tempRes = NextResponse.next();
+            setTokenCookies(tempRes, newTokenData);
+
+            // Manually copy cookie headers to the final response
+            tempRes.headers.forEach((value, key) => {
+                if (key.toLowerCase() === 'set-cookie') {
+                    response.headers.append(key, value);
+                }
+            });
+        }
+    }
+
+    return response;
+}
+
+▶️ src\lib\soundcloud.ts
+-----------------------
+import type { SoundCloudToken } from "@/lib/types";
+import type { NextResponse } from "next/server";
+
+export const SOUNDCLOUD_AUTH_URL = "https://secure.soundcloud.com/authorize";
+export const SOUNDCLOUD_TOKEN_URL = "https://secure.soundcloud.com/oauth/token";
+export const SOUNDCLOUD_API_URL = "https://api.soundcloud.com";
+
+export function buildAuthUrl(
+    clientId: string,
+    redirectUri: string,
+    codeChallenge: string,
+    state: string
+): string {
+    const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: "code",
+        code_challenge: codeChallenge,
+        code_challenge_method: "S256",
+        state,
+    });
+    return `${SOUNDCLOUD_AUTH_URL}?${params}`;
+}
+
+async function fetchToken(body: URLSearchParams): Promise<SoundCloudToken> {
+    const response = await fetch(SOUNDCLOUD_TOKEN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+    });
+
+    if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`Token fetch failed: ${error}`);
+    }
+    return response.json();
+}
+
+export function exchangeCodeForToken(
+    code: string,
+    codeVerifier: string
+): Promise<SoundCloudToken> {
+    const body = new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: process.env.SOUNDCLOUD_CLIENT_ID!,
+        client_secret: process.env.SOUNDCLOUD_CLIENT_SECRET!,
+        redirect_uri: process.env.SOUNDCLOUD_REDIRECT_URI!,
+        code,
+        code_verifier: codeVerifier,
+    });
+    return fetchToken(body);
+}
+
+export function refreshToken(refreshToken: string): Promise<SoundCloudToken> {
+    const body = new URLSearchParams({
+        grant_type: "refresh_token",
+        client_id: process.env.SOUNDCLOUD_CLIENT_ID!,
+        client_secret: process.env.SOUNDCLOUD_CLIENT_SECRET!,
+        refresh_token: refreshToken,
+    });
+    return fetchToken(body);
+}
+
+export function setAuthCookies(
+    response: NextResponse,
+    state: string,
+    codeVerifier: string
+) {
+    const commonOptions = {
+        httpOnly: true,
+        path: "/",
+        sameSite: "lax" as const,
+        secure: process.env.NODE_ENV === "production",
+    };
+    response.cookies.set("sc_oauth_state", state, commonOptions);
+    response.cookies.set("sc_code_verifier", codeVerifier, commonOptions);
+}
+
+export function setTokenCookies(response: NextResponse, token: SoundCloudToken) {
+    const commonOptions = {
+        httpOnly: true,
+        path: "/",
+        sameSite: "lax" as const,
+        secure: process.env.NODE_ENV === "production",
+    };
+    response.cookies.set("sc_access_token", token.access_token, {
+        ...commonOptions,
+        maxAge: token.expires_in ?? 3600,
+    });
+    if (token.refresh_token) {
+        response.cookies.set("sc_refresh_token", token.refresh_token, commonOptions);
+    }
+}
+
+export function clearAuthCookies(response: NextResponse) {
+    const options = { path: "/", httpOnly: true, maxAge: 0 };
+    response.cookies.set("sc_oauth_state", "", options);
+    response.cookies.set("sc_code_verifier", "", options);
+}
+
+▶️ src\lib\types.ts
+------------------
+export interface SoundCloudUser {
+    id: number;
+    username: string;
+    avatar_url: string;
+    permalink_url: string;
+}
+
+export interface Track {
+    id: number;
+    title: string;
+    artist: string;
+    artwork_url: string | null;
+    permalink_url: string;
+    duration: number;
+    created_at: string;
+}
+
+export interface SoundCloudToken {
+    access_token: string;
+    expires_in: number;
+    refresh_token: string;
+    scope: string;
+    token_type: string;
+}
+
+▶️ src\lib\utils.ts
+------------------
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+    return twMerge(clsx(inputs));
+}
+
+export function formatDuration(ms: number | undefined): string {
+    if (ms === undefined || ms === null) return "0:00";
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+}
+

@@ -7,6 +7,7 @@ import { AuthSection } from "@/components/AuthSection";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import { LikesManager } from "@/components/LikesManager";
 import { Loader } from "@/components/ui/Loader";
+import TutorialModal from "@/components/TutorialModal";
 
 export default function HomePage() {
   const { user, isAuthenticated, isAuthLoading, logout } = useAuth();
@@ -37,8 +38,8 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex flex-1 flex-col max-h-dvh">
-      <header className="flex items-center justify-between p-4 border-b border-gray-300">
+    <div className="flex max-h-dvh flex-1 flex-col">
+      <header className="flex items-center justify-between border-b border-gray-300 p-4">
         <h1 className="text-2xl">Soundcloud Bulk Unliker</h1>
 
         <AuthSection
@@ -49,6 +50,8 @@ export default function HomePage() {
       </header>
 
       <main className="flex flex-1 flex-col">{renderContent()}</main>
+
+      <TutorialModal />
     </div>
   );
 }
