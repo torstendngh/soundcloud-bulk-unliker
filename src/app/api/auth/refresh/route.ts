@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { refreshToken, setTokenCookies } from "@/lib/soundcloud";
 
 export async function POST() {
-  const rt = cookies().get("sc_refresh_token")?.value;
+  const cookieStore = await cookies();
+  const rt = cookieStore.get("sc_refresh_token")?.value;
+
   if (!rt) {
     return NextResponse.json({ error: "No refresh token" }, { status: 400 });
   }
